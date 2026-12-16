@@ -1,10 +1,13 @@
 # Evidencias de pruebas · Caso 11
 
-> Formato por prueba: requisito, cuenta, datos iniciales, pasos, resultado esperado y real, estado de MySQL,
-> commit. Completa la columna **commit** con `git rev-parse --short HEAD` después de confirmar el resultado real
-> (P01 a P07 se ejecutaron contra MariaDB 10.11 real; commit de código probado: `bccab57`).
+Alumno: **Yucra, Andre** · Actividad 04 · Caso 11 · Reparto de excedentes de energía solar.
 
-## Verificación ya ejecutada en este entorno (sin MySQL)
+Todas las pruebas se ejecutaron contra **MariaDB 10.11** real (esquema y datos de `sql/schema.sql`, estado inicial
+restaurado antes de cada escenario) con PHP 8.3. Commit del código probado: `bccab57` (los commits posteriores solo
+tocan documentación). Reproducción: `composer install`, `cp config/ejemplo.php config/config.php`, y luego
+`php pruebas/P0X_....php` (ver `LEEME.md`). Las capturas están en `capturas/`.
+
+## Verificación del algoritmo (R01/R02, sin base de datos)
 
 ```
 $ php pruebas/test_algoritmo.php
@@ -20,32 +23,32 @@ $ php pruebas/test_algoritmo.php
 TODAS LAS PRUEBAS DEL ALGORITMO PASARON
 ```
 
-Esto cubre la parte matemática de R01/R02 (P01, P02, P03 y la variación individual). Las pruebas P04-P07, que
-dependen de transacciones MySQL reales (fechas de alta/baja, roles en `cuenta_roles`, `FOR UPDATE`, rollback),
-deben ejecutarse contra tu propia base siguiendo `LEEME.md` y registrarse abajo.
-
 ## Variación individual para la demostración
 
-Dato: el docente añade al socio 13 con peso 2; 02, 05, 08 quedan en peso 1. Excedente 10 Wh.
+Dato: el docente añade al socio 13 con peso 2; 02, 05 y 08 quedan en peso 1. Excedente 10 Wh.
 
 **Predicción antes de ejecutar:** `sumaPesos = 1+1+1+2 = 5`. Para cada socio, `10*peso` es múltiplo exacto de 5
 (2, 2, 2, 4), así que **no hay residuo ni empate que resolver**: 02=2, 05=2, 08=2, 13=4 (suma 10). Rama esperada:
-la rama de "sin sobrantes" de R01 (el `if ($sobrantes > 0)` no se ejecuta).
+la de "sin sobrantes" de R01 (el `if ($sobrantes > 0)` no se ejecuta).
 
-**Resultado real:** confirmado por `pruebas/test_algoritmo.php` (ver arriba), y es estable aunque se lea a los
-socios en otro orden (prueba "estable ante cambio de orden de lectura").
+**Resultado real:** 2, 2, 2 y 4 Wh, confirmado por `pruebas/test_algoritmo.php`, y estable aunque se lea a los
+socios en otro orden.
 
-## Tabla de pruebas (ejecutadas contra MariaDB 10.11)
+## Tabla de pruebas
 
-| Prueba | Requisito | Cuenta | Resultado esperado | Resultado real | Estado MySQL | Commit |
-|---|---|---|---|---|---|---|
-| P01 | R01/RF03 | coord.norte | 02=4,05=3,08=3; 09 y 11 sin línea | 4,3,3; Distribuido; 09 y 11 sin líneas | Distribuido, 3 líneas, 1 movimiento | bccab57 |
-| P02 | R01 | coord.norte | 02=1,05=3,08=6 | 1,3,6 (total 10) | 3 líneas, suma 10 | bccab57 |
-| P03 | R02 | coord.norte | 3 líneas de 0, Distribuido | 3 líneas de 0, Distribuido | 3 líneas con 0 Wh | bccab57 |
-| P04 | R02/RF03 | coord.norte | Rechazo, sigue Pendiente, sin líneas | Rechazado; Pendiente; 0 líneas | Pendiente, 0 líneas | bccab57 |
-| P05 | RF04 | coord.norte | Líneas conservadas, Anulado, vigente=0 | 4,3,3 conservadas; Anulado con motivo; vigente=0 | líneas intactas, 2 movimientos (confirmar, anular) | bccab57 |
-| P06 | RF03/CU06 | coord.valle vs coord.norte | Rechazo con ámbito ajeno; OK con ámbito correcto | coord.valle rechazada sin cambios; coord.norte confirma | tras rechazo: Pendiente, 0 líneas, 0 movimientos | bccab57 |
-| P07 | RF03 (atomicidad) | coord.norte | Rollback total; luego confirma sin el fallo | Falla el INSERT del movimiento; todo revertido; sin el fallo confirma (Distribuido, 3 líneas) | tras fallo: Pendiente, 0 líneas, 0 movimientos | bccab57 |
+Datos de partida comunes: P-08 de Solar Norte, Pendiente, corte 2026-11-30, 10 Wh; socios activos 02, 05 y 08
+(peso 1), socio 09 inactivo (peso 10), socio 11 activo con peso 0; Solar Valle con su propio periodo. Cuentas
+(clave `demo1234`): `coord.norte` (coordinación en Solar Norte) y `coord.valle` (coordinación solo en Solar Valle).
+
+| Prueba | Requisito | Cuenta | Datos iniciales | Pasos | Resultado esperado | Resultado real | Estado MySQL | Commit |
+|---|---|---|---|---|---|---|---|---|
+| P01 | RF03, R01 | coord.norte | Datos de partida | Confirmar P-08 | 02=4, 05=3, 08=3; 09 y 11 sin línea | 4, 3, 3; Distribuido; 09 y 11 sin líneas | Distribuido, 3 líneas, 1 movimiento | bccab57 |
+| P02 | R01 | coord.norte | Pesos 1, 2 y 4 para 02, 05 y 08; 10 Wh | Confirmar P-08 | 1, 3 y 6 Wh; total intacto | 1, 3, 6 (suma 10) | 3 líneas, suma 10 | bccab57 |
+| P03 | R02 | coord.norte | Periodo equivalente con 0 Wh | Confirmar | Distribuido con 3 líneas de 0 | 3 líneas de 0; Distribuido | 3 líneas con 0 Wh | bccab57 |
+| P04 | R02, RF03 | coord.norte | 02, 05 y 08 inactivos antes del corte | Confirmar P-08 | Rechazo; sigue Pendiente; sin líneas | Rechazado (409); Pendiente; 0 líneas | Pendiente, 0 líneas, 0 movimientos | bccab57 |
+| P05 | RF04 | coord.norte | Datos de partida | Confirmar y anular P-08 con motivo | 4, 3 y 3 conservadas; vigente = 0; motivo registrado | Líneas intactas; Anulado con motivo; vigente = 0 | 3 líneas, 2 movimientos (confirmar y anular) | bccab57 |
+| P06 | RF03, CU06 | coord.valle (ajena) y coord.norte | Datos de partida | Confirmar P-08 con coord.valle; luego con coord.norte | Rechazo 403 sin escrituras; coord.norte sí confirma | coord.valle rechazada (403); coord.norte confirma | Tras el rechazo: Pendiente, 0 líneas, 0 movimientos | bccab57 |
+| P07 | RF03 (atomicidad) | coord.norte | Trigger que falla al insertar en `movimientos` | Confirmar P-08; quitar el trigger; confirmar de nuevo | Reversión total; luego confirma sin el fallo | Error controlado; Pendiente, 0 líneas, 0 movimientos; sin el fallo: Distribuido con 3 líneas | Tras el fallo: Pendiente, 0 líneas, 0 movimientos | bccab57 |
 
 ### Cómo provocar el fallo de P07
 

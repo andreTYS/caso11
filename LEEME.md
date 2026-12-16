@@ -75,7 +75,7 @@ php pruebas/P07_fallo_despues_escritura.php
 php pruebas/consulta_mysqli.php
 ```
 
-Los resultados y el commit de cada corrida se documentan en `evidencias.md`.
+Los resultados reales, las capturas y el commit de cada corrida están en `evidencias.md` y `capturas/`.
 
 ## Decisiones de diseño relevantes
 
