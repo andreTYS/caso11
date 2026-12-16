@@ -2,8 +2,7 @@
 
 > Formato por prueba: requisito, cuenta, datos iniciales, pasos, resultado esperado y real, estado de MySQL,
 > commit. Completa la columna **commit** con `git rev-parse --short HEAD` después de confirmar el resultado real
-> en tu propia base MySQL (este repositorio se construyó y verificó sin un servidor MySQL disponible en el
-> entorno de generación; la parte **pura** del algoritmo sí se ejecutó y pasó, ver más abajo).
+> (P01 a P07 se ejecutaron contra MariaDB 10.11 real; commit de código probado: `8ac7e91`).
 
 ## Verificación ya ejecutada en este entorno (sin MySQL)
 
@@ -36,25 +35,25 @@ la rama de "sin sobrantes" de R01 (el `if ($sobrantes > 0)` no se ejecuta).
 **Resultado real:** confirmado por `pruebas/test_algoritmo.php` (ver arriba), y es estable aunque se lea a los
 socios en otro orden (prueba "estable ante cambio de orden de lectura").
 
-## Tabla de pruebas (completar tras ejecutar contra MySQL)
+## Tabla de pruebas (ejecutadas contra MariaDB 10.11)
 
 | Prueba | Requisito | Cuenta | Resultado esperado | Resultado real | Estado MySQL | Commit |
 |---|---|---|---|---|---|---|
-| P01 | R01/RF03 | coord.norte | 02=4,05=3,08=3; 09 y 11 sin línea | _pendiente de correr_ | _pendiente_ | _pendiente_ |
-| P02 | R01 | coord.norte | 02=1,05=3,08=6 | _pendiente_ | _pendiente_ | _pendiente_ |
-| P03 | R02 | coord.norte | 3 líneas de 0, Distribuido | _pendiente_ | _pendiente_ | _pendiente_ |
-| P04 | R02/RF03 | coord.norte | Rechazo, sigue Pendiente, sin líneas | _pendiente_ | _pendiente_ | _pendiente_ |
-| P05 | RF04 | coord.norte | Líneas conservadas, Anulado, vigente=0 | _pendiente_ | _pendiente_ | _pendiente_ |
-| P06 | RF03/CU06 | coord.valle vs coord.norte | Rechazo con ámbito ajeno; OK con ámbito correcto | _pendiente_ | _pendiente_ | _pendiente_ |
-| P07 | RF03 (atomicidad) | coord.norte | Rollback total; luego confirma sin el fallo | _pendiente_ | _pendiente_ | _pendiente_ |
+| P01 | R01/RF03 | coord.norte | 02=4,05=3,08=3; 09 y 11 sin línea | 4,3,3; Distribuido; 09 y 11 sin líneas | Distribuido, 3 líneas, 1 movimiento | 8ac7e91 |
+| P02 | R01 | coord.norte | 02=1,05=3,08=6 | 1,3,6 (total 10) | 3 líneas, suma 10 | 8ac7e91 |
+| P03 | R02 | coord.norte | 3 líneas de 0, Distribuido | 3 líneas de 0, Distribuido | 3 líneas con 0 Wh | 8ac7e91 |
+| P04 | R02/RF03 | coord.norte | Rechazo, sigue Pendiente, sin líneas | Rechazado; Pendiente; 0 líneas | Pendiente, 0 líneas | 8ac7e91 |
+| P05 | RF04 | coord.norte | Líneas conservadas, Anulado, vigente=0 | 4,3,3 conservadas; Anulado con motivo; vigente=0 | líneas intactas, 2 movimientos (confirmar, anular) | 8ac7e91 |
+| P06 | RF03/CU06 | coord.valle vs coord.norte | Rechazo con ámbito ajeno; OK con ámbito correcto | coord.valle rechazada sin cambios; coord.norte confirma | tras rechazo: Pendiente, 0 líneas, 0 movimientos | 8ac7e91 |
+| P07 | RF03 (atomicidad) | coord.norte | Rollback total; luego confirma sin el fallo | Falla el INSERT del movimiento; todo revertido; sin el fallo confirma (Distribuido, 3 líneas) | tras fallo: Pendiente, 0 líneas, 0 movimientos | 8ac7e91 |
 
 ### Cómo provocar el fallo de P07
 
-Se inserta, **antes** de iniciar la transacción de `confirmarReparto`, una línea ya comprometida en
-`lineas_reparto` para el socio `05` del periodo `P-08`. La restricción `UNIQUE (periodo_id, socio_id)` hace que,
-cuando el servicio intente escribir su propia línea para `05` (después de haber escrito ya la de `02` dentro de
-la misma transacción), el `INSERT` falle. Eso fuerza un error de persistencia real **después de la primera
-escritura** del escenario válido, sin tocar el motor ni mockear PDO. Ver `pruebas/P07_fallo_despues_escritura.php`.
+En la base de pruebas se crea un `TRIGGER BEFORE INSERT` sobre `movimientos` que lanza
+`SIGNAL SQLSTATE '45000'`. El INSERT del historial falla **después** de que el servicio ya escribió las
+3 líneas y el cambio de estado dentro de la transacción. Se comprueba que todo se revirtió (Pendiente,
+0 líneas, 0 movimientos); luego se elimina el trigger y se confirma sin el fallo. Ver
+`pruebas/P07_fallo_despues_escritura.php`.
 
 ## Reproducción de una comprobación desde el PHP entregado
 
