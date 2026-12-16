@@ -1,0 +1,87 @@
+# Evidencias de pruebas · Caso 11
+
+> Formato por prueba: requisito, cuenta, datos iniciales, pasos, resultado esperado y real, estado de MySQL,
+> commit. Completa la columna **commit** con `git rev-parse --short HEAD` después de confirmar el resultado real
+> en tu propia base MySQL (este repositorio se construyó y verificó sin un servidor MySQL disponible en el
+> entorno de generación; la parte **pura** del algoritmo sí se ejecutó y pasó, ver más abajo).
+
+## Verificación ya ejecutada en este entorno (sin MySQL)
+
+```
+$ php pruebas/test_algoritmo.php
+[OK] P01 · 02=4,05=3,08=3 (suma 10)
+[OK] P01 · suma total = excedente
+[OK] P02 · 1,3,6 Wh respectivamente
+[OK] P02 · suma total = excedente
+[OK] P03 · tres líneas de 0
+[OK] R02 · lista vacía rechazada (Sin socios elegibles, se rechaza la confirmación.)
+[OK] Variación docente · 02=2,05=2,08=2,13=4
+[OK] Variación docente · estable ante cambio de orden de lectura
+
+TODAS LAS PRUEBAS DEL ALGORITMO PASARON
+```
+
+Esto cubre la parte matemática de R01/R02 (P01, P02, P03 y la variación individual). Las pruebas P04-P07, que
+dependen de transacciones MySQL reales (fechas de alta/baja, roles en `cuenta_roles`, `FOR UPDATE`, rollback),
+deben ejecutarse contra tu propia base siguiendo `LEEME.md` y registrarse abajo.
+
+## Variación individual para la demostración
+
+Dato: el docente añade al socio 13 con peso 2; 02, 05, 08 quedan en peso 1. Excedente 10 Wh.
+
+**Predicción antes de ejecutar:** `sumaPesos = 1+1+1+2 = 5`. Para cada socio, `10*peso` es múltiplo exacto de 5
+(2, 2, 2, 4), así que **no hay residuo ni empate que resolver**: 02=2, 05=2, 08=2, 13=4 (suma 10). Rama esperada:
+la rama de "sin sobrantes" de R01 (el `if ($sobrantes > 0)` no se ejecuta).
+
+**Resultado real:** confirmado por `pruebas/test_algoritmo.php` (ver arriba), y es estable aunque se lea a los
+socios en otro orden (prueba "estable ante cambio de orden de lectura").
+
+## Tabla de pruebas (completar tras ejecutar contra MySQL)
+
+| Prueba | Requisito | Cuenta | Resultado esperado | Resultado real | Estado MySQL | Commit |
+|---|---|---|---|---|---|---|
+| P01 | R01/RF03 | coord.norte | 02=4,05=3,08=3; 09 y 11 sin línea | _pendiente de correr_ | _pendiente_ | _pendiente_ |
+| P02 | R01 | coord.norte | 02=1,05=3,08=6 | _pendiente_ | _pendiente_ | _pendiente_ |
+| P03 | R02 | coord.norte | 3 líneas de 0, Distribuido | _pendiente_ | _pendiente_ | _pendiente_ |
+| P04 | R02/RF03 | coord.norte | Rechazo, sigue Pendiente, sin líneas | _pendiente_ | _pendiente_ | _pendiente_ |
+| P05 | RF04 | coord.norte | Líneas conservadas, Anulado, vigente=0 | _pendiente_ | _pendiente_ | _pendiente_ |
+| P06 | RF03/CU06 | coord.valle vs coord.norte | Rechazo con ámbito ajeno; OK con ámbito correcto | _pendiente_ | _pendiente_ | _pendiente_ |
+| P07 | RF03 (atomicidad) | coord.norte | Rollback total; luego confirma sin el fallo | _pendiente_ | _pendiente_ | _pendiente_ |
+
+### Cómo provocar el fallo de P07
+
+Se inserta, **antes** de iniciar la transacción de `confirmarReparto`, una línea ya comprometida en
+`lineas_reparto` para el socio `05` del periodo `P-08`. La restricción `UNIQUE (periodo_id, socio_id)` hace que,
+cuando el servicio intente escribir su propia línea para `05` (después de haber escrito ya la de `02` dentro de
+la misma transacción), el `INSERT` falle. Eso fuerza un error de persistencia real **después de la primera
+escritura** del escenario válido, sin tocar el motor ni mockear PDO. Ver `pruebas/P07_fallo_despues_escritura.php`.
+
+## Reproducción de una comprobación desde el PHP entregado
+
+Ejecuta, con el servidor embebido levantado (`php -S localhost:8000 -t public`):
+
+1. Inicia sesión como `coord.valle` (contraseña `demo1234`).
+2. Visita `http://localhost:8000/index.php?accion=detalle&periodo_id=1` (el id real depende de tu importación;
+   confírmalo con `SELECT id FROM periodos_solares WHERE codigo='P-08';`).
+3. Intenta confirmar el reparto de ese periodo (`accion=confirmar`, POST con `periodo_id`): debe responder
+   **403**, porque `coord.valle` solo tiene el rol `coordinacion` en la cooperativa 2 (Solar Valle), y el
+   periodo `P-08` pertenece a la cooperativa 1 (Solar Norte).
+4. Repite el paso 3 autenticado como `coord.norte`: la operación se confirma (redirección 303 al detalle).
+
+**Dónde se decide el permiso:** `Controlador::procesarConfirmar()`, línea que llama a
+`Auth::autorizar(['coordinacion'], (int) $periodo['cooperativa_id'])` — el `cooperativa_id` viene de la fila
+del periodo ya leída de MySQL, no del formulario.
+
+**Dónde se revierten los cambios:** `ServicioCaso::confirmarReparto()`, en los bloques `catch` que llaman a
+`$this->repo->revertir()` (que ejecuta `ROLLBACK` sobre la conexión PDO) antes de relanzar la excepción hacia el
+controlador.
+
+## Uso de IA
+
+- **Sugerencia verificada:** usar el método del mayor residuo (*largest remainder method*) con desempate por
+  menor código numérico para R01.
+- **Prueba que la confirmó:** `pruebas/test_algoritmo.php` (P01, P02, P03 y la variación del socio 13), todas en
+  verde contra los resultados exactos del enunciado.
+- **Ajuste aplicado:** ninguno al algoritmo en sí (pasó a la primera); sí se ajustó el **orden de salida** de las
+  líneas (se reordena por código numérico al final) para que el resultado sea estable independientemente del
+  orden en que `buscarSociosElegibles()` devuelva las filas de MySQL.

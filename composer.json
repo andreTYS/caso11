@@ -1,0 +1,19 @@
+{
+    "name": "andretys/caso11",
+    "description": "Actividad 04 - Caso 11: Reparto de excedentes de energia solar (PHP + MySQL)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}
