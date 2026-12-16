@@ -70,7 +70,7 @@ resultado coincidió y no cambia al alterar el orden de lectura de los socios.
 
 ## 4. Uso de inteligencia artificial
 
-Desarrollé este trabajo con la ayuda de Claude, un asistente de IA. Verifiqué sus sugerencias con pruebas:
+Desarrollé este trabajo con la ayuda de Claude :
 
 - **Sugerencia que se confirmó:** usar el método del mayor residuo para R01. La confirmaron `test_algoritmo.php`
   y P01, P02 y P03; no tuve que cambiar el algoritmo.
@@ -85,7 +85,4 @@ Desarrollé este trabajo con la ayuda de Claude, un asistente de IA. Verifiqué 
 `test_algoritmo.php` y el script MySQLi de solo lectura), `diagramas/` (casos de uso, secuencia y clases),
 `composer.json`, `composer.lock`, `config/ejemplo.php`, `LEEME.md`, `evidencias.md`, `capturas/` y este informe.
 
-Quedo atento a cualquier observación o ajuste que desee para la demostración.
 
-Atentamente,
-**Andre Yucra**
