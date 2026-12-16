@@ -2,7 +2,7 @@
 
 > Formato por prueba: requisito, cuenta, datos iniciales, pasos, resultado esperado y real, estado de MySQL,
 > commit. Completa la columna **commit** con `git rev-parse --short HEAD` después de confirmar el resultado real
-> (P01 a P07 se ejecutaron contra MariaDB 10.11 real; commit de código probado: `8ac7e91`).
+> (P01 a P07 se ejecutaron contra MariaDB 10.11 real; commit de código probado: `bccab57`).
 
 ## Verificación ya ejecutada en este entorno (sin MySQL)
 
@@ -39,13 +39,13 @@ socios en otro orden (prueba "estable ante cambio de orden de lectura").
 
 | Prueba | Requisito | Cuenta | Resultado esperado | Resultado real | Estado MySQL | Commit |
 |---|---|---|---|---|---|---|
-| P01 | R01/RF03 | coord.norte | 02=4,05=3,08=3; 09 y 11 sin línea | 4,3,3; Distribuido; 09 y 11 sin líneas | Distribuido, 3 líneas, 1 movimiento | 8ac7e91 |
-| P02 | R01 | coord.norte | 02=1,05=3,08=6 | 1,3,6 (total 10) | 3 líneas, suma 10 | 8ac7e91 |
-| P03 | R02 | coord.norte | 3 líneas de 0, Distribuido | 3 líneas de 0, Distribuido | 3 líneas con 0 Wh | 8ac7e91 |
-| P04 | R02/RF03 | coord.norte | Rechazo, sigue Pendiente, sin líneas | Rechazado; Pendiente; 0 líneas | Pendiente, 0 líneas | 8ac7e91 |
-| P05 | RF04 | coord.norte | Líneas conservadas, Anulado, vigente=0 | 4,3,3 conservadas; Anulado con motivo; vigente=0 | líneas intactas, 2 movimientos (confirmar, anular) | 8ac7e91 |
-| P06 | RF03/CU06 | coord.valle vs coord.norte | Rechazo con ámbito ajeno; OK con ámbito correcto | coord.valle rechazada sin cambios; coord.norte confirma | tras rechazo: Pendiente, 0 líneas, 0 movimientos | 8ac7e91 |
-| P07 | RF03 (atomicidad) | coord.norte | Rollback total; luego confirma sin el fallo | Falla el INSERT del movimiento; todo revertido; sin el fallo confirma (Distribuido, 3 líneas) | tras fallo: Pendiente, 0 líneas, 0 movimientos | 8ac7e91 |
+| P01 | R01/RF03 | coord.norte | 02=4,05=3,08=3; 09 y 11 sin línea | 4,3,3; Distribuido; 09 y 11 sin líneas | Distribuido, 3 líneas, 1 movimiento | bccab57 |
+| P02 | R01 | coord.norte | 02=1,05=3,08=6 | 1,3,6 (total 10) | 3 líneas, suma 10 | bccab57 |
+| P03 | R02 | coord.norte | 3 líneas de 0, Distribuido | 3 líneas de 0, Distribuido | 3 líneas con 0 Wh | bccab57 |
+| P04 | R02/RF03 | coord.norte | Rechazo, sigue Pendiente, sin líneas | Rechazado; Pendiente; 0 líneas | Pendiente, 0 líneas | bccab57 |
+| P05 | RF04 | coord.norte | Líneas conservadas, Anulado, vigente=0 | 4,3,3 conservadas; Anulado con motivo; vigente=0 | líneas intactas, 2 movimientos (confirmar, anular) | bccab57 |
+| P06 | RF03/CU06 | coord.valle vs coord.norte | Rechazo con ámbito ajeno; OK con ámbito correcto | coord.valle rechazada sin cambios; coord.norte confirma | tras rechazo: Pendiente, 0 líneas, 0 movimientos | bccab57 |
+| P07 | RF03 (atomicidad) | coord.norte | Rollback total; luego confirma sin el fallo | Falla el INSERT del movimiento; todo revertido; sin el fallo confirma (Distribuido, 3 líneas) | tras fallo: Pendiente, 0 líneas, 0 movimientos | bccab57 |
 
 ### Cómo provocar el fallo de P07
 
