@@ -9,6 +9,7 @@ use App\Controlador\Controlador;
 use App\Db;
 use App\Repositorio\RepositorioPDO;
 use App\Servicio\ConflictoNegocioException;
+use App\Servicio\PermisoDenegadoException;
 use App\Validacion;
 
 Auth::iniciar();
@@ -97,6 +98,9 @@ try {
             http_response_code(404);
             echo 'Acción no encontrada.';
     }
+} catch (PermisoDenegadoException $e) {
+    http_response_code(403);
+    echo '<p>Acceso denegado (403): ' . htmlspecialchars($e->getMessage(), ENT_QUOTES) . '</p>';
 } catch (ConflictoNegocioException $e) {
     http_response_code(409);
     echo '<p>Conflicto de negocio: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES) . '</p>';

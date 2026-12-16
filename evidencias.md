@@ -84,3 +84,28 @@ controlador.
 - **Ajuste aplicado:** ninguno al algoritmo en sí (pasó a la primera); sí se ajustó el **orden de salida** de las
   líneas (se reordena por código numérico al final) para que el resultado sea estable independientemente del
   orden en que `buscarSociosElegibles()` devuelva las filas de MySQL.
+
+### Sugerencia de IA contradicha por una prueba (segunda verificación)
+
+- **Sugerencia:** la versión inicial del código (generada con IA) sembraba las cuentas con un hash bcrypt y
+  documentaba la contraseña `demo1234`, y respondía 403 ante un permiso denegado.
+- **Prueba que la contradijo:** al abrir la aplicación en el navegador (capturas 01 a 05), el login con
+  `demo1234` fallaba (el hash sembrado era un valor inventado) y el rechazo de `coord.valle` salía como
+  **500** en vez de **403**. Las pruebas P01 a P07 por terminal no lo detectaban porque simulan la sesión y no
+  pasan por el login ni por `public/index.php`.
+- **Ajuste:** se sembró un hash real generado con `password_hash('demo1234', PASSWORD_BCRYPT)` en
+  `sql/schema.sql`, y se agregó `PermisoDenegadoException` (lanzada por el controlador y atendida en
+  `public/index.php` con 403), en lugar de una `RuntimeException` genérica que caía en el `catch` del 500.
+
+## Capturas (carpeta `capturas/`)
+
+| Archivo | Qué muestra |
+|---|---|
+| `01_login.png` | Pantalla de ingreso (sesión de PHP) |
+| `02_P06_rechazo_coord_valle_403.png` | P06: `coord.valle` (mismo rol, otro ámbito) intenta confirmar P-08: 403, sin escrituras |
+| `03_detalle_P-08_pendiente.png` | RF01: P-08 Pendiente, 10 Wh, socios elegibles 02, 05 y 08 |
+| `04_P01_detalle_distribuido_4_3_3.png` | P01: reparto 4, 3 y 3 Wh con residuos |
+| `05_resumen_auditoria.png` | RF05: resumen vigente (10 Wh, 1 Distribuido) |
+| `06_pruebas_algoritmo_P01_P02_P03.png` | Salida de `test_algoritmo.php`, P01, P02 y P03 |
+| `07_pruebas_P04_P05_P06.png` | Salida de P04, P05 y P06 |
+| `08_pruebas_P07_y_mysqli.png` | Salida de P07 (rollback total) y del script MySQLi |

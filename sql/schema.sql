@@ -171,10 +171,10 @@ INSERT INTO periodos_solares (cooperativa_id, codigo, fecha_corte, excedente_wh,
 -- Cuentas de prueba: contraseña en claro "demo1234" (hash generado con password_hash PHP, bcrypt)
 -- Hash de ejemplo para "demo1234": se genera en tiempo de siembra con pruebas/bootstrap.php
 INSERT INTO cuentas (usuario, password_hash, nombre) VALUES
-    ('operador.norte',  '$2y$10$GU1g4aJ8m5rN2x8kqkT1qeS9r3Z1qv2m3t7C6yqe9m8nq0J0y8m9O', 'Operador Norte'),
-    ('coord.norte',     '$2y$10$GU1g4aJ8m5rN2x8kqkT1qeS9r3Z1qv2m3t7C6yqe9m8nq0J0y8m9O', 'Coordinación Norte (CU03 autorizada en Solar Norte)'),
-    ('coord.valle',     '$2y$10$GU1g4aJ8m5rN2x8kqkT1qeS9r3Z1qv2m3t7C6yqe9m8nq0J0y8m9O', 'Coordinación Valle (mismo rol, ámbito ajeno: para P06)'),
-    ('auditoria.todo',  '$2y$10$GU1g4aJ8m5rN2x8kqkT1qeS9r3Z1qv2m3t7C6yqe9m8nq0J0y8m9O', 'Auditoría (ámbito asignado: ambas cooperativas)');
+    ('operador.norte',  '$2y$10$lkM88bySzlkeflzXMGvCf.cURg/a1RRaztso5W.En8EyiPm5HPpc2', 'Operador Norte'),
+    ('coord.norte',     '$2y$10$lkM88bySzlkeflzXMGvCf.cURg/a1RRaztso5W.En8EyiPm5HPpc2', 'Coordinación Norte (CU03 autorizada en Solar Norte)'),
+    ('coord.valle',     '$2y$10$lkM88bySzlkeflzXMGvCf.cURg/a1RRaztso5W.En8EyiPm5HPpc2', 'Coordinación Valle (mismo rol, ámbito ajeno: para P06)'),
+    ('auditoria.todo',  '$2y$10$lkM88bySzlkeflzXMGvCf.cURg/a1RRaztso5W.En8EyiPm5HPpc2', 'Auditoría (ámbito asignado: ambas cooperativas)');
 
 -- Roles por ámbito (CU06: rolesPorAmbito)
 INSERT INTO cuenta_roles (cuenta_id, rol, cooperativa_id) VALUES

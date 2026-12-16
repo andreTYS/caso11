@@ -118,7 +118,7 @@ final class Controlador
 
         if (!Auth::autorizar(['operacion', 'coordinacion'], $cooperativaId)) {
             http_response_code(403);
-            throw new \RuntimeException('Sin permiso para preparar periodos en esta cooperativa.');
+            throw new \App\Servicio\PermisoDenegadoException('Sin permiso para preparar periodos en esta cooperativa.');
         }
 
         if ($this->repo->existeCodigoPeriodo($cooperativaId, $post['codigo'])) {
@@ -146,7 +146,7 @@ final class Controlador
         // nunca un cooperativa_id que venga en el POST.
         if (!Auth::autorizar(['coordinacion'], (int) $periodo['cooperativa_id'])) {
             http_response_code(403);
-            throw new \RuntimeException('Sin permiso: el rol coordinación no está asignado a la cooperativa de este periodo.');
+            throw new \App\Servicio\PermisoDenegadoException('Sin permiso: el rol coordinación no está asignado a la cooperativa de este periodo.');
         }
 
         $servicio = new ServicioCaso($this->repo);
@@ -167,7 +167,7 @@ final class Controlador
 
         if (!Auth::autorizar(['coordinacion'], (int) $periodo['cooperativa_id'])) {
             http_response_code(403);
-            throw new \RuntimeException('Sin permiso: el rol coordinación no está asignado a la cooperativa de este periodo.');
+            throw new \App\Servicio\PermisoDenegadoException('Sin permiso: el rol coordinación no está asignado a la cooperativa de este periodo.');
         }
 
         if ($periodo['estado'] !== 'Distribuido') {
